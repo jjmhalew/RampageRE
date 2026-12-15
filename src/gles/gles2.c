@@ -404,6 +404,10 @@ void gles_draw_elements(GLenum mode, GLsizei count, GLenum type, const void *idx
 }
 static int uint_ok(void)
 {
+#ifdef __vita__                                            /* vitaGL draws 32-bit indices without naming the extension, and its
+                                                            * buffer names are addresses: no index for g_copy (issue #9) */
+    return 1;
+#endif
     static int has_uint = -1;
     if (has_uint < 0) { const char *e = (const char *)glGetString(GL_EXTENSIONS); has_uint = es3() || (e && strstr(e, "GL_OES_element_index_uint")); }
     return has_uint;

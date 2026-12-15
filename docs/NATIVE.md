@@ -315,11 +315,14 @@ image's devkitA64 (GCC 15.2), libnx 4.12, switch-sdl2 2.28.5 and switch-mesa 20.
 warning only about shared code (collide.c, movie.c, shell.c, water.c), none in the Switch parts.
 
 ### PS Vita
-Homebrew, for a PS Vita or PS TV with HENkaku / Ensō; experimental and **not yet tried on a Vita**.
+Homebrew, for a PS Vita or PS TV with HENkaku / Ensō; experimental. A player's Vita starts and plays it
+(issue #9), but without the city, which was not drawn; that is mended since and **not yet tried again on a Vita**.
 `./build_vita.sh` builds `rampage.vpk` with VitaSDK, its SDL2 and vitaGL; without `$VITASDK` it runs itself in the
 official `vitasdk/vitasdk` Docker image, which has all of them (from Git Bash on Windows too). It is the OpenGL ES build
 above on ES 2.0: VitaSDK's SDL2 makes its GL contexts with vitaGL, which answers "OpenGL ES 2.0", so the shim takes its
-ES 2.0 path (no GTAO, SMAA or MSAA). The SRC list of `build.sh` (keep the four lists in step) with `src/gles/gles2.c`,
+ES 2.0 path (no GTAO, SMAA or MSAA), but for the 32-bit indices: vitaGL draws them without naming
+`GL_OES_element_index_uint`, and its buffer names are addresses, which the shim's copies of the buffers cannot be indexed
+by (issue #9), so `uint_ok` takes them as there. The SRC list of `build.sh` (keep the four lists in step) with `src/gles/gles2.c`,
 `-fsigned-char -mcpu=cortex-a9 -mfpu=neon`, linked with `-lSDL2 -lvitaGL -lvitashark` and the system's stubs, then
 `vita-elf-create`, `vita-make-fself`, `vita-mksfoex` (title ID `RMPR00001`, `ATTRIBUTE2=12`) and `vita-pack-vpk` with
 the LiveArea images of `res/vita/` (made from `res/switch_icon.jpg` by `tools/mkvita.py`; the ELF, map, eboot.bin and
@@ -349,9 +352,10 @@ and what is left of main memory for textures and buffers, as TheFloW's ports on 
 on Linux with its textures ("Nintendo Switch" above); without them it should fit the heap, but four players on New
 York 6 are the likeliest to run out.
 
-**Untested** (no Vita here): that it starts at all; the speed (a Cortex-A9 at 444 MHz is far slower than the
+**Untested** (no Vita here; issue #9 shows it starting, the shim's shaders drawing a monster and the HUD): the city drawn
+from its buffers; the speed (a Cortex-A9 at 444 MHz is far slower than the
 Switch's A57: four players, cloth and the crowds are the question, as is the shim's one shader with four lights per
-vertex on the SGX543 at 960×544); whether vitaGL's GLSL translator takes the shim's shaders; memory; the message box;
+vertex on the SGX543 at 960×544); memory; the message box;
 sound (SDL's audio); the rear touch as L2 / R2; a PS TV with several pads. The build itself is: the `vitasdk/vitasdk`
 image's arm-vita-eabi GCC 15.2 and SDL 2.32.8 build `rampage.vpk` (1.9 MB), GCC warning only about shared code
 (army.c, collide.c, main.c, movie.c, water.c), none in the Vita parts.
