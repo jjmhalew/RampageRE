@@ -77,11 +77,15 @@ of 0x3196F0 works like this:
   onAnimComplete): their only record, `Default`.
 - **Rotate's RotationMover** (frame 0x31C540) [R]: its rate × the world's step is added to the facing (0x101220,
   then setFacing 0x101330): (0, 0, π) is half a turn a second.
-- **onPulse:** `requestDelete`.
+- **onPulse:** `requestDelete` (0x285DD0), which only flags the actor 0x800. The world's walk (0x284E40) deletes it at
+  its next turn, a frame later and after the monsters' updates, and until then its slot holds it: it can still be
+  grabbed [R].
 - **onPickup(monster, eat):**
   1. Stop the effect.
   2. Play `PickupFx` at its place, once (`bPlayedPUEffect`).
-  3. If not eaten: `setPulseDelay(0.5)` and return 1, so it is gone half a second later.
+  3. If not eaten: `setPulseDelay(0.5)` and return 1, so it is flagged half a second later and gone the frame after.
+     The actor's pulse clock (+0xFC, 0x30CEA0) starts at 0 and only runs with a delay (+0xF8, −1 from the
+     constructor) of 0.01 or more [R].
   4. `Reaction` R: `playReaction("React_Front_" + R)`, or `"React_Side_L_" + R` when the monster's move name holds
      "Side".
   5. `SpeedFactor`: `setSpeedScale(f, 20)`.
@@ -118,7 +122,13 @@ Monsters.bsf builds its checks on these:
 | `destroyPowerup` | grab(loc, 0) |
 
 The Collect clips (`Front_Collect`, `Side_L_Collect`) call `destroyPowerup` at about 0.47 s and `doGrabPowerup`
-about 0.42 s later. That is inside the 0.5 s pulse, so the second call eats the edible the first one picked.
+0.24 to 0.49 s later. That is inside the 0.5 s pulse, so the second call eats the edible the first one picked. Venus'
+`Front_Collect` (`Venus_Face_Eat_Item_Short`, rate 0.517) is the one exception: 0.521 s, 15 frames at 30 a second (13
+at the PAL game's 25). The pulse flags the edible 14 (12) frames after the pick and it is deleted in the 15th (13th),
+after her update has eaten it. The port steps at the screen's rate, so there the flagged edible stays for a world step
+(1/30 s) and the frame of the pick is not counted: 0.533 s from the pick at any rate. Up to v1.2.9 the port deleted it
+in the pulse's own frame, so on a building's front she picked an edible without eating it (no health, points or
+challenge count) unless the speed or the rage quickened her.
 
 Monsters with their own versions grab as another template:
 

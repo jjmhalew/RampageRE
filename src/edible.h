@@ -72,8 +72,8 @@ typedef struct {                                     /* a window that hides an e
 } EdibleSlot;
 
 /* ---- the edibles in the world */
-enum { EP_WINDOW, EP_PICKED, EP_FALLING, EP_GONE };  /* in its window; picked (destroyPowerup: gone in 0.5 s); a
-                                                      * cryotube falling out; deleted */
+enum { EP_WINDOW, EP_PICKED, EP_FALLING, EP_GONE };  /* in its window; picked (destroyPowerup: its pulse in 0.5 s,
+                                                      * gone a world step later); a cryotube falling out; deleted */
 enum { EK_EDIBLE, EK_CRYOTUBE };                      /* Edible.bsf, Cryotube.bsf */
 typedef struct {
     const char *name;                                /* its kind's name */
@@ -88,7 +88,10 @@ typedef struct {
     int rotate;                                      /* Rotate */
     int fx;                                          /* its Effect's handle (follows it), -1 none */
     int played_fx, counted;                          /* bPlayedPUEffect; addStats paid (0x40000000) */
-    float pulse;                                     /* seconds to its onPulse (< 0: none) */
+    float pulse, clock;                              /* the pulse delay (+0xF8; under 0.01: none) and its clock (+0xFC) */
+    int picked_now;                                  /* picked since the last update */
+    int dying;                                       /* requestDelete's 0x800: deleted a world step later, the clock
+                                                      * counting from the flag */
     struct { float pts[3][3]; int n, seg; float t; } mv;   /* the tube's LineMover */
 } Edible;
 
@@ -158,8 +161,8 @@ void edible_cell_broken(Edibles *e, int building, int storey, int column, int st
 void edible_floor_fell(Edibles *e, int building, int storey, int above, int below);
 
 /* ---- each frame */
-/* the lifetimes (the Default record's Duration, then onAnimComplete deletes it), the pulses (a picked edible goes
- * 0.5 s later), the RotationMover, the tube's fall */
+/* the lifetimes (the Default record's Duration, then onAnimComplete deletes it), the pulses (a picked edible is
+ * flagged 0.5 s later and goes a world step after), the RotationMover, the tube's fall */
 void edible_update(Edibles *e, float dt);
 int edible_count(const Edibles *e);                  /* edibles (skip EP_GONE) */
 const Edible *edible_get(const Edibles *e, int i);

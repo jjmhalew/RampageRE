@@ -500,7 +500,9 @@ static void edible_pickup(Edibles *e, Edible *d, int monster, int eat, const cha
         effect(e, gstr(d->tmpl, "PickupFx"), d->pos, -1);
         d->played_fx = 1;
     }
-    if (!eat) {                                      /* destroyPowerup: setPulseDelay(0.5); onPulse requestDelete */
+    if (!eat) {                                      /* destroyPowerup: setPulseDelay(0.5), the delay alone (0x2AA2A0:
+                                                      * the clock runs on); onPulse requestDelete */
+        d->picked_now = d->pulse < 0.01f;
         d->pulse = 0.5f;
         d->phase = EP_PICKED;
         return;
@@ -626,6 +628,15 @@ void edible_update(Edibles *e, float dt)
         Edible *d = &e->ed[i];
         if (d->phase == EP_GONE)
             continue;
+        if (d->dying) {                              /* [R 0x284E70] flagged 0x800: the world's walk deletes it at its
+                                                      * next turn, a world step later */
+            d->clock += dt;
+            if (d->clock >= world_step()) {
+                place_world(d);
+                remove_edible(e, d);
+            }
+            continue;
+        }
         d->age += dt;
         /* [R 0x30CD20 .. 0x30D1F8] an actor its slot still holds (+0x10), while its building shakes (0x2BABC0): at
          * its cell's place with the shaker's offset (0x2BB7A0 + 2.5, 0x2BAD50), z its storey's floor now (0x2CD010)
@@ -676,18 +687,27 @@ void edible_update(Edibles *e, float dt)
             for (int k = 0; k < 3; k++)
                 d->pos[k] = a[k] + (b[k] - a[k]) * d->mv.t;
         }
-        if (d->pulse >= 0) {
-            d->pulse -= dt;
-            if (d->pulse <= 0) {
+        /* [R 0x30CEA0 .. 0x30CF14] with a delay of 0.01 or more the clock grows by the step; at the delay that is
+         * taken off and onPulse runs, once a frame. The frame of the pick counts whole at the game's step, as there; at
+         * another (the screen's) it does not, part of it being before the pick: the edible is then there for 0.5 s and
+         * a step from the pick at any rate, where the game's 15 steps of 1/30 come to as much for Venus (below) */
+        int skip = d->picked_now && fabsf(dt - world_step()) > 1e-6f;
+        d->picked_now = 0;
+        if (d->pulse >= 0.01f && !skip) {
+            d->clock += dt;
+            if (d->clock >= d->pulse) {
+                d->clock -= d->pulse;
                 if (d->script == EK_CRYOTUBE && d->phase == EP_FALLING) {   /* onPulse: setFacing(fallPitch, 0, 0) */
                     d->pitch = d->fall_pitch;
                     d->spin = 0;
                     d->fall_pitch += 2 * PI / 24.0f;
-                    d->pulse += 1.0f / 24.0f;
-                } else {                             /* Edible.bsf onPulse: requestDelete */
-                    place_world(d);
-                    remove_edible(e, d);
-                    continue;
+                } else {                             /* Edible.bsf onPulse: requestDelete (0x285DD0), which only flags it:
+                                                      * it is in its slot until its next turn, after the monsters'
+                                                      * updates, so a clip's doGrabPowerup in that step still eats
+                                                      * it. Venus' Front_Collect needs it: 0.521 s from her pick to
+                                                      * her bite, 15 steps (13 of the PAL game's) */
+                    d->dying = 1;
+                    d->clock = 0;
                 }
             }
         }
