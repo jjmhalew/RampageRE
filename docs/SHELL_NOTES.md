@@ -529,6 +529,9 @@ Victory movie, as the port's pad does].
   - "MUTATION: <MS_MUTATION_<Name>>";
   - the three bars Climb, Jump and Run;
   - the four upgrades in yellow (had) or grey.
+- Both take `getMonsterFlags` alone (MonsterSelect.scr:887, MonsterSheet.scr:1133 and 1407) [R], so in the game they
+  stay dark with the cheat 011235, though every move works. **Port extra:** with it the cards and the sheet show them
+  all (shell.c `star_flags`; issue #13); the profile's flags stay as earned.
 - Each card's highlight border pulses in the player's colour (green, orange, blue, pink). It is grey once the player
   is ready.
 

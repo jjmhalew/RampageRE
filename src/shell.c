@@ -2248,6 +2248,14 @@ static int monster_flags(const Shell *s, int player, int monster)
     return s->prof.monster_flags[player][monster];
 }
 
+/* the upgrades a card's stars show: the profile's, and with cheat 8 (011235) every one, as they can all be used. Port
+ * extra: the game's cards read getMonsterFlags alone (MonsterSelect.scr:887, MonsterSheet.scr:1133, 1407 [R]), so its
+ * stars stay dark with the cheat. Nothing of it goes into the profile */
+static int star_flags(const Shell *s, int player, int monster)
+{
+    return monster_flags(s, player, monster) | (s->cheats & 8 ? 0x1F : 0);
+}
+
 /* bs_fixButton on the PS2 (gApp.getPlatform() 2) [R ButtonSetup.h] */
 static void fix_button(Node *in, const char *name, int index)
 {
@@ -4348,7 +4356,7 @@ static void ms_card_face(Shell *s, const char *name, int p)
 {
     MonsterSel *m = &s->ms;
     int id = ms_monster(m, p);
-    int up = monster_flags(s, p, id);
+    int up = star_flags(s, p, id);
     Node *card = findf(m->player_base, "Player%d", p);
     Node *base = find(card, "base"), *fx = find(card, "card_effect"), *head = find(card, "head");
     if (!card || !base || !fx || !head)
@@ -4793,7 +4801,7 @@ static int sheet_available(Shell *s, int monster)       /* isMonsterAvailable: 1
 
 static void sheet_mini_upgrades(Shell *s, Node *card, int monster)
 {
-    int up = monster_flags(s, s->sh.map_controller, monster);
+    int up = star_flags(s, s->sh.map_controller, monster);
     Node *g = find(card, "small_upgrades");
     for (int i = 0; i < s->nstars; i++)
         show(child_at(g, i), (up & (1 << i)) != 0);
@@ -4907,7 +4915,7 @@ static void sheet_create_card(Shell *s, Node *item, const char *name)   /* creat
 static void sheet_card_face(Shell *s, const char *name)   /* setupCardFace */
 {
     MonsterSheet *h = &s->sh;
-    int up = monster_flags(s, h->controller, h->selection);
+    int up = star_flags(s, h->controller, h->selection);
     char t[64];
     snprintf(t, sizeof t, "%s_head", name);
     set_tex(&s->gui, find(h->blowup, "head"), t);
