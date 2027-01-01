@@ -84,6 +84,8 @@ RA RoarAttack (4) and JS JumpSmash (8). Blocks are in BlockList order, the first
 blocks left out. Blocks with a ChallengeDef that no BlockList names come last.
 
 ## Every block's challenge [R]
+This is the PS2's. With a Wii folder (`wii_data=`) the upgrades are the Wii's:
+[WII_CHALLENGES.md](WII_CHALLENGES.md), with its ten monsters, Dallas and where each monster gets Super Jump.
 
 ### Chicago
 
