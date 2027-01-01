@@ -142,7 +142,8 @@ Pause menu ([docs/NATIVE.md](docs/NATIVE.md) "Android").
 
 **Cheats** (the original's): on the main menu hold L2 and R2 together (F2 on the keyboard; on Android the main menu shows
 an L2 button on the left), choose a digit with left / right, change it with up / down, and accept with Cross. Codes add
-up and are not saved: enter them again after a restart.
+up, and those below are kept for the next start (the original forgets them): `cheats=` in `rampage.cfg`, until 000000
+turns them off. They unlock nothing for good: with the cheats off you are back to what you earned.
 
 | Code | Cheat |
 |---|---|

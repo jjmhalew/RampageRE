@@ -24,6 +24,7 @@ static void defaults(Settings *s)
     s->language = 1;
     s->four_players = 1;
     s->wii_data[0] = 0;
+    s->cheats[0] = 0;
 }
 
 void settings_unset(Settings *f)
@@ -32,6 +33,7 @@ void settings_unset(Settings *f)
     f->profile_autoload = f->language = f->four_players = UNSET;
     f->ao_radius = UNSET;
     f->wii_data[0] = 0;
+    f->cheats[0] = 0;
 }
 
 /* the values kept to what the passes take */
@@ -79,6 +81,7 @@ static int set(Settings *s, const char *key, const char *v)
     else if (!_stricmp(key, "profile_autoload")) s->profile_autoload = atoi(v) != 0;
     else if (!_stricmp(key, "four_players")) s->four_players = atoi(v) != 0;
     else if (!_stricmp(key, "wii_data")) snprintf(s->wii_data, sizeof s->wii_data, "%s", v);
+    else if (!_stricmp(key, "cheats")) snprintf(s->cheats, sizeof s->cheats, "%s", _stricmp(v, "none") ? v : "");
     else if (!_stricmp(key, "language")) {
         int l = language_of(v);
         if (l >= 0) s->language = l;
@@ -117,7 +120,7 @@ static void read_cfg(Settings *s, const char *path)
 static void read_env(Settings *s)
 {
     static const char *const KEYS[] = { "window", "fullscreen", "vsync", "ao", "ao_radius", "aniso", "mips", "smaa", "msaa",
-                                        "profile_autoload", "language", "four_players", "wii_data" };
+                                        "profile_autoload", "language", "four_players", "wii_data", "cheats" };
     for (size_t k = 0; k < sizeof KEYS / sizeof *KEYS; k++) {
         char name[32];
         snprintf(name, sizeof name, "RAMPAGE_%s", KEYS[k]);

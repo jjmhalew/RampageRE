@@ -272,7 +272,14 @@ The version word 8 is not checked (0x3445E0 .. 0x3446B4 test the CRC and the dat
 | 000000 | | clears every flag |
 | 314159 | | shows the version |
 
-The cheats are not in the saved block.
+The cheats are not in the saved block, so the game forgets them when it is switched off.
+
+**Port extra** (issue #13): a code taken in the cheat entry also writes the lasting cheats (141421, 271828, 011235,
+986960, 071767) to `rampage.cfg` as `cheats=141421,011235` (main.c `cheats_from_menu`, `profile_cheat_codes`), and
+they are on again at the next launch; 000000 writes `cheats=none`. They are the port's setting, not the profile's: the
+profile file stays the memory card's, its flags as earned, and a new or another profile has the same cheats, as a
+change of profile leaves the game's flags alone. Not kept: the soak test and the block skip (082864, 874098; nothing
+is written while either is on, as the soak test turns every monster on itself), the movies, the dead codes.
 
 ## The port (src/profile.c)
 - **Setup**:

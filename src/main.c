@@ -4197,6 +4197,35 @@ static void language_from_menu(Viewer *v, int language)
         settings_save(v->gfx, "rampage.cfg");
 }
 
+/* the main menu's cheat entry took a code: the lasting cheats into rampage.cfg (cheats=), on again at the next launch
+ * until 000000 clears them [port extra, issue #13: the game forgets them]. Only when they changed, and not while the
+ * soak test runs (it turns every monster on itself) */
+static void cheats_from_menu(Viewer *v)
+{
+    char codes[sizeof v->gfx->cheats];
+    if (!v->gfx || !v->gfx_write || (v->prof.cheats & PCH_10000))
+        return;
+    profile_cheat_codes(v->prof.cheats, codes, sizeof codes);
+    if (strcmp(codes, v->gfx->cheats[0] ? v->gfx->cheats : "none") == 0)
+        return;
+    if (settings_put("rampage.cfg", "cheats", codes) == 0)
+        snprintf(v->gfx->cheats, sizeof v->gfx->cheats, "%s", strcmp(codes, "none") ? codes : "");
+}
+
+/* the cheat codes of a list ("986960,071767"; spaces may follow the commas) on */
+static void cheats_on(Viewer *v, const char *list)
+{
+    for (const char *c = list; c && *c; ) {
+        char code[16];
+        size_t n = strcspn(c, ", ");
+        snprintf(code, sizeof code, "%.*s", (int)(n < 15 ? n : 15), c);
+        if (n && !profile_cheat_code(&v->prof, code))
+            printf("no cheat %s\n", code);
+        c += n;
+        c += strspn(c, ", ");
+    }
+}
+
 /* after the screens ran: a results screen's answer to the game, the sounds they start and stop */
 static void hud_frame(Viewer *v, int after)
 {
@@ -8122,7 +8151,10 @@ static int shell_answer(Viewer *v)
                 break;
             case SHELL_EVT_PROFILE_NONE: v->prof.allow_save = v->prof.was_saving = 0; break;
             case SHELL_EVT_BUDDY_PROFILE: shell_buddy_profile(v->shell, -1); break;   /* no second profile here */
-            case SHELL_EVT_CHEATS: v->prof.cheats = (uint32_t)e->arg; break;
+            case SHELL_EVT_CHEATS:
+                v->prof.cheats = (uint32_t)e->arg;
+                cheats_from_menu(v);
+                break;
             case SHELL_EVT_START: start = 1; break;
             case SHELL_EVT_GRAPHICS:                 /* the Options' Graphics page: tried, put back or kept */
                 if (shell_graphics(v->shell))
@@ -9166,14 +9198,8 @@ static int viewer_main(int argc, char **argv)
         prof_init(&v);
     }
     profile_restore_checkpoint(&v.prof);              /* MainMenu's campaign start */
-    for (const char *c = cheat; c && *c; c += c[6] == ',' ? 7 : 6) {   /* "986960,071767": several */
-        char code[7];
-        snprintf(code, sizeof code, "%s", c);
-        if (!profile_cheat_code(&v.prof, code))
-            printf("no cheat %s\n", code);
-        if (strlen(c) <= 6)
-            break;
-    }
+    cheats_on(&v, gfx.cheats);                       /* rampage.cfg's cheats=, then --cheat's */
+    cheats_on(&v, cheat);
     v.vibrate = profile_set_rumble(&v.prof, profile_rumble(&v.prof), 0);   /* the pads vibrate as the profile says [G] */
     v.sfx_vol = profile_sound_volume(&v.prof) / 0.75f;
     v.music_vol = v.music_now = profile_music_volume(&v.prof) / 0.75f;

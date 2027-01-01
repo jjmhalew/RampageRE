@@ -276,6 +276,10 @@ int profile_cheat_param(const Profile *p, uint32_t f);           /* getCheatPara
 /* MainMenu.activateCheat: the six digits; 1 valid ("Cheat_valid"), 0 not. "314159" (the version) is valid and does
  * nothing here */
 int profile_cheat_code(Profile *p, const char *code);
+/* [port extra: the game forgets its cheats when it is switched off] the codes of the lasting cheats among flags
+ * (141421 or 271828, 011235, 986960, 071767), comma separated, "none" without one; not the soak test's, the movies' nor
+ * the dead one. size 64 is enough */
+void profile_cheat_codes(uint32_t flags, char *out, int size);
 int profile_victory_shown(const Profile *p);         /* getVictoryShown (0x39) */
 void profile_set_victory_shown(Profile *p);          /* setVictoryShown (0x3A): 1, changed */
 /* the Profile object (getProfile): getCityFlags(i), getStartBlock(i), isCityAvailable(i) (flags & 0x80) */

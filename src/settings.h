@@ -29,6 +29,10 @@ typedef struct {
      * folder holding DATA, or its DATA/files), whose ten monsters and Dallas the port adds; "" (the default) none, on
      * the Switch, the Vita and Android the home folder's wii when there is one (main.c) */
     char wii_data[512];
+    /* cheats= (port extra, docs/PROFILE_NOTES.md "The cheats"): the cheat codes on at launch, comma separated, "" (the
+     * default) or none: no cheat. The main menu's cheat entry writes it (main.c cheats_from_menu); no flag of its own
+     * (main.c's --cheat adds to it) */
+    char cheats[64];
 } Settings;
 
 void settings_unset(Settings *flags);                /* nothing given yet (for settings_arg) */

@@ -939,6 +939,22 @@ int profile_cheat_code(Profile *p, const char *code)
     return !strcmp(code, "314159");                  /* the version text */
 }
 
+void profile_cheat_codes(uint32_t flags, char *out, int size)
+{
+    static const struct { uint32_t flag; const char *code; } KEPT[] = {
+        { PCH_MONSTERS, "141421" }, { PCH_CITIES, "271828" }, { PCH_MOVES, "011235" }, { PCH_4, "986960" },
+        { PCH_40000000, "071767" } };
+    int n = 0;
+    out[0] = 0;
+    if (flags & PCH_MONSTERS)
+        flags &= ~PCH_CITIES;                        /* 141421 opens the cities too */
+    for (size_t i = 0; i < sizeof KEPT / sizeof KEPT[0]; i++)
+        if ((flags & KEPT[i].flag) && n + 8 <= size)
+            n += snprintf(out + n, (size_t)(size - n), "%s%s", n ? "," : "", KEPT[i].code);
+    if (!n)
+        snprintf(out, (size_t)size, "none");
+}
+
 int profile_victory_shown(const Profile *p) { return p->block.victory_shown; }
 
 void profile_set_victory_shown(Profile *p)
