@@ -10,9 +10,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { G_CROSS, G_CIRCLE, G_SQUARE, G_TRIANGLE, G_R2, G_START };
+enum { G_CROSS, G_CIRCLE, G_SQUARE, G_TRIANGLE, G_R2, G_START, G_L2 };
 typedef struct { int pad, glyph, face; float x, y, r, rgb[3]; } Btn;
-#define NBTN 6
+#define NBTN 7
 #define NFING 10
 static struct {
     int shown;
@@ -22,7 +22,8 @@ static struct {
                                                                       * that, goes after it */
     int stick; float sx, sy, kx, ky;                          /* the stick's finger: base and knob, pixels */
     int taps;                                                 /* fingers put down on no button since touch_tapped */
-} T = { 1, 0, 0, { { 0, 0, 0, 0 } }, 0, -1, 0, 0, 0, 0, 0 };
+    int l2;                                                   /* L2 is up (touch_l2) */
+} T = { 1, 0, 0, { { 0, 0, 0, 0 } }, 0, -1, 0, 0, 0, 0, 0, 0 };
 
 static float unit(void) { return T.W < T.H ? T.W : T.H; }
 static void layout(Btn *b)
@@ -34,7 +35,9 @@ static void layout(Btn *b)
         { PAD_X, G_SQUARE,   1, cx - d,         cy,                  r,         { 0.98f, 0.55f, 0.85f } },   /* Square: punch */
         { PAD_Y, G_TRIANGLE, 1, cx,             cy - d,              r,         { 0.25f, 0.88f, 0.70f } },   /* Triangle: kick */
         { PAD_RT, G_R2,      0, cx + 1.25f * d, cy - d - 0.17f * u,  0.065f * u, { 0.85f, 0.85f, 0.85f } },  /* R2: roar */
-        { PAD_START, G_START, 0, T.W - 0.08f * u, 0.08f * u,         0.05f * u, { 0.85f, 0.85f, 0.85f } } }; /* Start: pause */
+        { PAD_START, G_START, 0, T.W - 0.08f * u, 0.08f * u,         0.05f * u, { 0.85f, 0.85f, 0.85f } },   /* Start: pause */
+        { PAD_LT, G_L2,      0, T.W - cx - 1.25f * d, cy - d - 0.17f * u,            /* L2, R2's place on the left; away: no size */
+          T.l2 ? 0.065f * u : 0, { 0.85f, 0.85f, 0.85f } } };
     memcpy(b, k, sizeof k);
 }
 static int hit(float x, float y, int faces_only)
@@ -96,6 +99,7 @@ void touch_event(const void *ev, int width, int height)
     }
 }
 
+void touch_l2(int show) { T.l2 = show; }
 int touch_tapped(void) { int n = T.taps; T.taps = 0; return n; }
 
 unsigned touch_pad(PadState st[PAD_SLOTS], unsigned on)
@@ -109,7 +113,7 @@ unsigned touch_pad(PadState st[PAD_SLOTS], unsigned on)
     Btn b[NBTN];
     layout(b);
     uint32_t m = 0;
-    for (int i = 0; i < T.nf; i++) if (T.f[i].ctl > 0) m |= 1u << b[T.f[i].ctl - 1].pad;
+    for (int i = 0; i < T.nf; i++) if (T.f[i].ctl > 0 && b[T.f[i].ctl - 1].r > 0) m |= 1u << b[T.f[i].ctl - 1].pad;
     float lx = 0, ly = 0;
     if (T.stick >= 0) {
         float R = 0.14f * unit();
@@ -121,6 +125,7 @@ unsigned touch_pad(PadState st[PAD_SLOTS], unsigned on)
     PadState *p = &st[0];
     p->buttons |= m;
     if (m >> PAD_RT & 1) p->rt = 1;
+    if (m >> PAD_LT & 1) p->lt = 1;
     if (lx * lx + ly * ly > p->lx * p->lx + p->ly * p->ly) { p->lx = lx; p->ly = ly; }
     if (p->kind == PADK_NONE) p->kind = PADK_DS4;
     return 1;
@@ -160,6 +165,7 @@ static void glyph(const Btn *b)
     static const float SQUARE[4][4] = { { -1, -1, 1, -1 }, { 1, -1, 1, 1 }, { 1, 1, -1, 1 }, { -1, 1, -1, -1 } };
     static const float TRI[3][4] = { { 0, -1.1f, 1, 0.65f }, { 1, 0.65f, -1, 0.65f }, { -1, 0.65f, 0, -1.1f } };
     static const float R[5][4] = { { -1, 1, -1, -1 }, { -1, -1, 0.7f, -1 }, { 0.7f, -1, 0.7f, 0 }, { 0.7f, 0, -1, 0 }, { -0.1f, 0, 0.8f, 1 } };
+    static const float L[2][4] = { { -0.8f, -1, -0.8f, 1 }, { -0.8f, 1, 0.8f, 1 } };
     static const float TWO[5][4] = { { -0.8f, -1, 0.8f, -1 }, { 0.8f, -1, 0.8f, 0 }, { 0.8f, 0, -0.8f, 0 }, { -0.8f, 0, -0.8f, 1 }, { -0.8f, 1, 0.8f, 1 } };
     float x = b->x, y = b->y, s = b->r * 0.42f, w = b->r * 0.12f;
     col(b->rgb, 0.9f);
@@ -169,6 +175,7 @@ static void glyph(const Btn *b)
     case G_SQUARE:   strokes(SQUARE, 4, x, y, s * 0.85f, s * 0.85f, w); break;
     case G_TRIANGLE: strokes(TRI, 3, x, y, s, s, w); break;
     case G_R2:       strokes(R, 5, x - s * 0.6f, y, s * 0.4f, s * 0.6f, w); strokes(TWO, 5, x + s * 0.6f, y, s * 0.4f, s * 0.6f, w); break;
+    case G_L2:       strokes(L, 2, x - s * 0.6f, y, s * 0.4f, s * 0.6f, w); strokes(TWO, 5, x + s * 0.6f, y, s * 0.4f, s * 0.6f, w); break;
     case G_START:    line(x - s * 0.45f, y - s * 0.8f, x - s * 0.45f, y + s * 0.8f, s * 0.5f);   /* pause bars */
                      line(x + s * 0.45f, y - s * 0.8f, x + s * 0.45f, y + s * 0.8f, s * 0.5f); break;
     }
@@ -193,6 +200,7 @@ void touch_draw(int width, int height)
     for (int i = 0; i < T.nf; i++) if (T.f[i].ctl > 0) held |= 1u << (T.f[i].ctl - 1);
     const float dark[3] = { 0.08f, 0.08f, 0.10f }, grey[3] = { 0.8f, 0.8f, 0.8f };
     for (int i = 0; i < NBTN; i++) {
+        if (b[i].r <= 0) continue;
         col(dark, held >> i & 1 ? 0.75f : 0.4f); disc(b[i].x, b[i].y, b[i].r);
         col(grey, held >> i & 1 ? 0.8f : 0.35f); ring(b[i].x, b[i].y, b[i].r, 0.006f * unit());
         glyph(&b[i]);

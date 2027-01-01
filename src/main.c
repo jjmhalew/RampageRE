@@ -9369,6 +9369,7 @@ static int viewer_main(int argc, char **argv)
             memcpy(v.pads_prev, v.pads, sizeof v.pads);
             v.pads_on = pad_poll(v.pads, w.focused, (unsigned)w.dev_changes);
 #ifdef __ANDROID__
+            touch_l2(v.shell && strcmp(shell_focus(v.shell), "MainMenu") == 0);   /* L2 + R2: the cheat entry */
             v.pads_on |= touch_pad(v.pads, v.pads_on);   /* the on-screen pad: slot 0's */
             if (touch_tapped() && v.movie && v.shell)   /* [port extra] a tap anywhere on a movie (the boot's,
                                                       * the attract mode's, Victory's) skips it as Cross does; the

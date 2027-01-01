@@ -140,6 +140,19 @@ asks nor copies. It starts in the front end and plays on the on-screen pad (a st
 Cross / Square / Triangle / Circle, R2 and Start on the right) or on a controller; the back button is back or the
 Pause menu ([docs/NATIVE.md](docs/NATIVE.md) "Android").
 
+**Cheats** (the original's): on the main menu hold L2 and R2 together (F2 on the keyboard; on Android the main menu shows
+an L2 button on the left), choose a digit with left / right, change it with up / down, and accept with Cross. Codes add
+up and are not saved: enter them again after a restart.
+
+| Code | Cheat |
+|---|---|
+| 141421 | every monster and every city |
+| 271828 | every city |
+| 011235 | every upgrade move |
+| 986960 | no monster can be hit |
+| 071767 | buildings fall at the first hit |
+| 000000 | all cheats off |
+
 ### The Wii's monsters and Dallas (optional)
 The Wii version adds to the PS2 game ten monsters (Boris and Ruby from the start; Plucky, Fifi and Cyril
 revealed in Dallas; Squirmy, Flea, Sarah, Brian and VERN for 1, 3, 6, 12 and 20 monsters with all five upgrades),

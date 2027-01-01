@@ -423,13 +423,14 @@ time); installed on the emulator (Android 15 x86_64) with nothing in the app fol
 
 **Controls.** The on-screen pad (`src/touch.c`, WoodyRE's with the PS2 pad's buttons): a floating stick on the left
 half of the screen (where the finger lands; move), on the right Cross (jump), Square (punch), Triangle (kick) and
-Circle (grab) as on the PS2 pad, R2 (roar) above them and Start (pause) in the top corner. They are player 1's pad
+Circle (grab) as on the PS2 pad, R2 (roar) above them and Start (pause) in the top corner. On the main menu alone L2 is
+on the left, across from R2: both held open the cheat entry (`touch_l2`; L2 does nothing elsewhere). They are player 1's pad
 (slot 0), so the menus take them as a controller's ("Input": Cross accepts, Circle goes back, Square / Triangle / R2
 the pages' buttons); a finger may slide between the face buttons. The pad hides when a real controller's buttons or
 sticks or a key are used and comes back at the next touch. Controllers (Bluetooth or USB) play through `pad_sdl.c` as
 on Linux, up to four. The back button (or gesture) is Backspace in the menus (back) and Start in play (the Pause
 menu). A tap anywhere on a movie (the logos, the intro, the attract mode's, Victory's and the credits) skips it as
-Cross does (port extra, main.c `touch_tapped`); in the menus only the buttons count. Not there: the right stick (turning the head), L1 / L2 / R1, Select, and letters for the profile popup's name
+Cross does (port extra, main.c `touch_tapped`); in the menus only the buttons count. Not there: the right stick (turning the head), L1 / R1, Select, and letters for the profile popup's name
 entry, which types from a keyboard (an attached one works; there is no on-screen one yet).
 
 **Testing.** `adb shell am start -n io.github.jjmhalew.rampagere/.RampageActivity -e args "'Chicago 1 --monster George'" -e env "RAMPAGE_TRACE=1;RAMPAGE_TOUCHLOG=1"`
